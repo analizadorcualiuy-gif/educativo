@@ -293,6 +293,18 @@
         }, 0);
     }
 
+    function normalizeWeightSuggestion(value, field) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${field} debe ser un objeto.`);
+        if (value.rubric !== 'evidence-strength-v1') throw new Error(`${field}.rubric no es válida.`);
+        return {
+            value: semanticInteger(value.value, `${field}.value`, 1, 3),
+            rationale: semanticText(value.rationale, `${field}.rationale`, 200),
+            modelId: semanticText(value.modelId, `${field}.modelId`, 160),
+            runtime: semanticText(value.runtime, `${field}.runtime`, 160),
+            rubric: value.rubric
+        };
+    }
+
     function normalizeModelDetectionMetadata(detection, index, runMap, {
         strict = false,
         legacyRunId = null,
@@ -306,6 +318,7 @@
         const run = runMap.get(semanticRunId);
         if (!run) throw new Error(`${field}.semanticRunId refiere a una ejecución inexistente.`);
         if (run.status === 'legacy_unverified') {
+            if (detection.weightSuggestion != null) throw new Error(`${field}.weightSuggestion exige una ejecución completa.`);
             return { semanticRunId, score: null, rank: null, rationale: '' };
         }
         if (run.status !== 'complete') throw new Error(`${field} no puede depender de una ejecución ${run.status}.`);
@@ -320,7 +333,10 @@
             semanticRunId,
             score: semanticNumber(detection.score, `${field}.score`, -1, 1),
             rank,
-            rationale: semanticText(detection.rationale, `${field}.rationale`, 4096)
+            rationale: semanticText(detection.rationale, `${field}.rationale`, 4096),
+            ...(detection.weightSuggestion == null ? {} : {
+                weightSuggestion: normalizeWeightSuggestion(detection.weightSuggestion, `${field}.weightSuggestion`)
+            })
         };
     }
 

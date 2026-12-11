@@ -248,8 +248,8 @@
                         Categorías / Subcategorías
                     </h2>
                     <div style="display:flex; gap:0.25rem;">
-                        <button id="btn-auto-code-all" class="btn-action-text" title="🔍 Buscar e identificar todas las ocurrencias en el texto activo">
-                            🔍 Buscar Todo
+                        <button id="btn-auto-code-all" class="btn-action-text" title="Búsqueda léxica literal por nombre y palabras clave en el texto activo (no evalúa definición ni criterios). Genera propuestas pendientes de revisión.">
+                            🔤 Términos
                         </button>
                         <button id="btn-import-codebook-csv" class="btn-icon-small" title="📥 Importar libro de categorías desde dispositivo (CSV/Excel)">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -272,6 +272,10 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
                     <input type="text" id="filter-codes" placeholder="Filtrar categorías...">
+                </div>
+                <div id="codebook-proposals-bar" class="codebook-proposals-bar" role="status" aria-live="polite" hidden>
+                    <span id="codebook-proposals-summary"></span>
+                    <button id="btn-clear-search-proposals" type="button" class="btn-clear-proposals" title="Quitar en masa las propuestas de búsqueda sin confirmar en el documento activo (conserva las aceptadas y manuales)">↩ Quitar búsqueda</button>
                 </div>
                 <ul id="codebook-list" class="item-list">
                     <!-- Tree of Categories & Subcategories injected here with Edit ✏️ and Trash 🗑️ -->
@@ -893,7 +897,7 @@
             <div class="modal-body" style="gap:0.85rem; font-size:0.85rem; max-height:70vh; overflow-y:auto;">
                 <div class="credits-box" style="background:var(--bg-tertiary); padding:0.75rem; border-radius:6px; border:1px solid var(--border-color);">
                     <p style="margin-bottom:0.4rem;"><strong>Edición:</strong> Beta web de evaluación.</p>
-                    <p style="margin-bottom:0.4rem;"><strong>Versión Web:</strong> 1.5.0-dev.28</p>
+                        <p style="margin-bottom:0.4rem;"><strong>Versión Web:</strong> 2.0.0-dev.6</p>
                     <p style="margin-bottom:0.4rem;"><strong>Privacidad local:</strong> 🛡️ Los documentos y análisis se procesan en tu navegador y no se envían a ningún servidor.</p>
                     <p style="margin-bottom:0.4rem;"><strong>Límites:</strong> hasta 6 documentos, 35.000 palabras y 15 categorías, incluidas subcategorías.</p>
                     <p><strong>Formatos Soportados:</strong> TXT, DOCX (Microsoft Word), PDF, JSON (Proyectos Guardados).</p>
@@ -1041,9 +1045,10 @@
                     <span class="hint-text">Código corto para la matriz y reportes. Se genera automáticamente si se deja vacío.</span>
                 </div>
                 <div class="form-group">
-                    <label for="cat-keywords">Términos o variaciones de búsqueda (opcional, separados por comas):</label>
+                    <label for="cat-keywords">Términos o variaciones de búsqueda léxica (opcional, separados por comas):</label>
                     <input type="text" id="cat-keywords" placeholder="Ej: informática, computación, software, sistemas">
-                    <span class="hint-text">Los términos se buscan según las reglas configuradas abajo. El nombre solo se incluye al activar esa opción; el código no se busca.</span>
+                    <div id="cat-keywords-warning" class="cat-keywords-warning" role="status" aria-live="polite" hidden></div>
+                    <span class="hint-text">La búsqueda automática de esta edición web es exclusivamente léxica (palabras/frases literales o con variantes; no evalúa definición ni criterios). Las palabras vacías aisladas como «cuando» se omiten automáticamente.</span>
                 </div>
                 <div class="form-group">
                     <label for="cat-exclude-keywords">Términos o frases de exclusión (opcional, separados por comas):</label>
@@ -1051,7 +1056,7 @@
                     <span class="hint-text">Si un pasaje contiene estos términos, se omitirá automáticamente de la codificación de esta categoría.</span>
                 </div>
                 <fieldset class="search-rules-fieldset">
-                    <legend>Reglas de recuperación</legend>
+                    <legend>Reglas de recuperación léxica</legend>
                     <div class="search-rules-grid">
                         <label>Coincidencia
                             <select id="cat-search-match-mode"><option value="variants">Variantes de mayúsculas y tildes</option><option value="literal">Literal exacta</option></select>
@@ -1069,6 +1074,7 @@
                     <div class="search-rules-toggles">
                         <label><input id="cat-search-include-name" type="checkbox" checked> Usar el nombre de la categoría</label>
                         <label><input id="cat-search-word-boundary" type="checkbox" checked> Exigir límites de palabra</label>
+                        <label class="cat-search-run-on-save"><input id="cat-search-run-on-save" type="checkbox" checked> Buscar coincidencias léxicas por términos al guardar</label>
                     </div>
                     <label for="cat-search-speaker-labels">Etiquetas de voz a omitir (separadas por comas):</label>
                     <input id="cat-search-speaker-labels" type="text" maxlength="65536" placeholder="Ej: Entrevistador, Moderación">
@@ -1089,8 +1095,9 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="cat-desc">Descripción / criterio de inclusión (opcional):</label>
+                    <label for="cat-desc">Descripción / criterio de inclusión (referencia metodológica):</label>
                     <textarea id="cat-desc" rows="2" placeholder="Describe qué tipo de pasajes pertenecen a esta categoría..."></textarea>
+                    <span class="hint-text">Documenta el significado de la categoría para tu revisión humana (y para evaluación semántica en Pro).</span>
                 </div>
                 <div class="form-group">
                     <label for="cat-criteria">Criterio de exclusión o decisión metodológica (opcional):</label>
@@ -1099,7 +1106,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary modal-cancel">Cancelar</button>
-                <button id="btn-save-category" class="btn btn-primary">🔍 Guardar y buscar ocurrencias en el texto</button>
+                <button id="btn-save-category" class="btn btn-primary">Guardar categoría</button>
             </div>
         </div>
     </div>
@@ -1173,7 +1180,7 @@
                     <div class="guide-icon-box">🏷️</div>
                     <h3>Paso 2: Crear, editar o importar el libro de categorías</h3>
                     <p>En el panel izquierdo creá <strong>categorías y subcategorías</strong>, definí colores identificadores, descripciones y criterios de inclusión. También podés hacer clic en <strong>📥 Importar libro de categorías</strong> para cargar tu planilla de Excel o CSV de forma automática.</p>
-                    <div class="guide-tip-box">Tip: Usá el botón <strong>🔍 Buscar todo</strong> para analizar e identificar ocurrencias automáticas de tus palabras clave en los textos.</div>
+                    <div class="guide-tip-box">Tip: Usá <strong>🔤 Términos</strong> para buscar coincidencias literales de palabras clave (no evalúa definición ni criterios; omitidas las palabras vacías). Toda propuesta requiere revisión humana.</div>
                 </div>
 
                 <div class="guide-step-panel" data-step="3" style="display:none;">
@@ -1355,7 +1362,7 @@
                                 <ul style="padding-left:1.1rem; font-size:0.83rem;">
                                     <li><strong>Manual:</strong> Seleccionar pasaje con mouse y elegir categoría (o Ctrl+1 a Ctrl+9).</li>
                                     <li><strong>Múltiple y Solapada:</strong> Asignar varios códigos a un mismo fragmento sin duplicar texto.</li>
-                                    <li><strong>Buscar Todo:</strong> Autocodificación asistida basada en palabras clave con registro de auditoría.</li>
+                                    <li><strong>🔤 Búsqueda léxica por términos:</strong> Propuestas basadas únicamente en palabras clave y nombre (omite palabras vacías como «cuando»; no evalúa definición ni criterios). Requiere revisión humana.</li>
                                     <li><strong>Memos:</strong> Registro reflexivo de hipótesis, emociones o tensiones teóricas.</li>
                                 </ul>
                             </div>

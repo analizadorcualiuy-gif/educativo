@@ -83,7 +83,7 @@
                 }),
                 Object.freeze({
                     title: 'Escribir reglas y límites',
-                    description: 'Completa descripción, criterio de inclusión, exclusiones y términos de búsqueda. Los términos recuperan candidatos: no validan interpretaciones.',
+                    description: 'Completa descripción, criterio de inclusión, exclusiones y términos de búsqueda. En esta edición web la búsqueda automática es únicamente léxica por términos (no evalúa descripción ni criterios y omite palabras vacías como «cuando»).',
                     result: 'Otra persona puede comprender cuándo aplicar y cuándo no aplicar la categoría.',
                     manualSection: 'manual-sec-3',
                     manualLabel: '3. Codificación y memos',
@@ -92,13 +92,13 @@
                     actionMode: 'click'
                 }),
                 Object.freeze({
-                    title: 'Buscar candidatos o codificar manualmente',
-                    description: 'Usa Buscar Todo para recuperar propuestas por reglas o selecciona un pasaje para codificarlo manualmente. Mantén separada la recuperación automática de la decisión humana.',
+                    title: 'Buscar candidatos por términos o codificar manualmente',
+                    description: 'Usa 🔤 Términos para recuperar propuestas literales por palabras clave o selecciona un pasaje para codificarlo manualmente. Mantén separada la recuperación automática de la decisión humana.',
                     result: 'Cada asignación conserva el pasaje exacto y la categoría aplicada.',
                     manualSection: 'manual-sec-3',
                     manualLabel: '3. Codificación y memos',
                     targetId: 'btn-auto-code-all',
-                    actionLabel: 'Buscar candidatos',
+                    actionLabel: 'Buscar por términos',
                     actionMode: 'click'
                 }),
                 Object.freeze({
